@@ -1,0 +1,13 @@
+{
+  "name": "bizarre-chess-android",
+  "version": "1.2.33",
+  "private": true,
+  "description": "Android wrapper for Bizarre Chess",
+  "scripts": {
+    "build:android": "cordova build android --release"
+  },
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^14.0.1"
+  }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget id="com.bizarrechess.game" version="1.2.33"
+        xmlns="http://www.w3.org/ns/widgets"
+        xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Bizarre Chess</name>
+    <description>Bizarre Chess - Android edition</description>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-navigation href="file://*/*" />
+    <preference name="AndroidMinSdkVersion" value="24" />
+    <preference name="AndroidTargetSdkVersion" value="35" />
+    <preference name="Fullscreen" value="false" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/screen/android/splash.png" />
+    <platform name="android">
+        <preference name="Scheme" value="https" />
+        <preference name="AndroidInsecureFileModeEnabled" value="false" />
+    </platform>
+</widget>
