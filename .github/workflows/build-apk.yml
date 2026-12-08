@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Bizarre-Chess-Android-project.zip'
+      - 'Bizarre-Chess-Android-project*.zip'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -28,26 +28,29 @@ jobs:
 
       - name: Extract Android project
         run: |
-          test -f Bizarre-Chess-Android-project.zip
-          mkdir app
-          unzip -q Bizarre-Chess-Android-project.zip -d app
-          test -f app/config.xml
-          test -d app/www
+          ARCHIVE="$(find . -maxdepth 1 -type f -name 'Bizarre-Chess-Android-project*.zip' | head -n 1)"
+          test -n "$ARCHIVE"
+          mkdir extracted
+          unzip -q "$ARCHIVE" -d extracted
+          PROJECT_DIR="$(find extracted -type f -name config.xml -printf '%h\n' | head -n 1)"
+          test -n "$PROJECT_DIR"
+          test -d "$PROJECT_DIR/www"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Install dependencies and Android platform
-        working-directory: app
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           npm install
           npx cordova platform add android@14
 
       - name: Build debug APK
-        working-directory: app
+        working-directory: ${{ env.PROJECT_DIR }}
         run: npx cordova build android --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: bizarre-chess-debug-apk
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
