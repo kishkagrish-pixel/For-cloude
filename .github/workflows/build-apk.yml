@@ -52,11 +52,21 @@ jobs:
                   continue
               data = p.read_text(errors="ignore")
               if p.suffix == ".js" and len(data) > 20000:
-                  print(f"\\n--- targeted snippets: {p} ---")
-                  patterns = re.compile(r".{0,240}(?:data-hero|hero-btn|aria-disabled|over-heaven|jotaro|dio|locked|unlock).{0,360}", re.I)
-                  for n, m in enumerate(patterns.finditer(data)):
-                      print(f"{n+1}: {m.group(0)[:650]}")
-                      if n >= 35: break
+                  needles = ["data-hero", "hero-btn", "aria-disabled", "over-heaven", "classList.toggle", "classList.remove", "classList.add", "jotaro", "locked"]
+                  print(f"\\n--- exact selector contexts: {p} ---")
+                  seen = set()
+                  for needle in needles:
+                      start = 0
+                      count = 0
+                      while True:
+                          pos = data.lower().find(needle.lower(), start)
+                          if pos < 0: break
+                          start = pos + len(needle)
+                          if pos in seen: continue
+                          seen.add(pos)
+                          print(f"[{needle} @ {pos}] {data[max(0,pos-900):pos+1400]}")
+                          count += 1
+                          if count >= 12: break
               else:
                   hits = [(i, line.strip()) for i, line in enumerate(data.splitlines(), 1) if terms.search(line)]
                   if hits:
