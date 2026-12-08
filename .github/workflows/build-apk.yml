@@ -1,0 +1,53 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Bizarre-Chess-Android-project.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Extract Android project
+        run: |
+          test -f Bizarre-Chess-Android-project.zip
+          mkdir app
+          unzip -q Bizarre-Chess-Android-project.zip -d app
+          test -f app/config.xml
+          test -d app/www
+
+      - name: Install dependencies and Android platform
+        working-directory: app
+        run: |
+          npm install
+          npx cordova platform add android@14
+
+      - name: Build debug APK
+        working-directory: app
+        run: npx cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bizarre-chess-debug-apk
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
