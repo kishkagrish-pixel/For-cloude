@@ -48,10 +48,17 @@ jobs:
           root = pathlib.Path("www")
           terms = re.compile(r"dio|jotaro|unlock|locked|character|unlockable", re.I)
           for p in root.rglob("*"):
-              if p.is_file() and p.suffix.lower() in {".js", ".json", ".html", ".css"}:
-                  try: lines = p.read_text(errors="ignore").splitlines()
-                  except Exception: continue
-                  hits = [(i, line.strip()) for i, line in enumerate(lines, 1) if terms.search(line)]
+              if not p.is_file() or p.suffix.lower() not in {".js", ".json", ".html"}:
+                  continue
+              data = p.read_text(errors="ignore")
+              if p.suffix == ".js" and len(data) > 20000:
+                  print(f"\\n--- targeted snippets: {p} ---")
+                  patterns = re.compile(r".{0,240}(?:data-hero|hero-btn|aria-disabled|over-heaven|jotaro|dio|locked|unlock).{0,360}", re.I)
+                  for n, m in enumerate(patterns.finditer(data)):
+                      print(f"{n+1}: {m.group(0)[:650]}")
+                      if n >= 35: break
+              else:
+                  hits = [(i, line.strip()) for i, line in enumerate(data.splitlines(), 1) if terms.search(line)]
                   if hits:
                       print(f"\\n--- {p} ---")
                       for i, line in hits[:60]:
