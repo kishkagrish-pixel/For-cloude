@@ -40,6 +40,24 @@ jobs:
           test -d "$PROJECT_DIR/www"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Inspect character selection and unlock code
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path("www")
+          terms = re.compile(r"dio|jotaro|unlock|locked|character|unlockable", re.I)
+          for p in root.rglob("*"):
+              if p.is_file() and p.suffix.lower() in {".js", ".json", ".html", ".css"}:
+                  try: lines = p.read_text(errors="ignore").splitlines()
+                  except Exception: continue
+                  hits = [(i, line.strip()) for i, line in enumerate(lines, 1) if terms.search(line)]
+                  if hits:
+                      print(f"\\n--- {p} ---")
+                      for i, line in hits[:60]:
+                          print(f"{i}: {line[:500]}")
+          PY
+
       - name: Install dependencies and Android platform
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
