@@ -40,6 +40,28 @@ jobs:
           test -d "$PROJECT_DIR/www"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Unlock Dio and Jotaro only
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("www/js/game-release.js")
+          s = p.read_text()
+          replacements = {
+              'Jt("dio",!Rt(),At())': 'Jt("dio",false,At())',
+              'const s=!mt.jotaroUnlocked(qt)': 'const s=false',
+              'if(t.dataset.hero==="dio"&&!Rt())': 'if(false)',
+              'if(t.dataset.hero==="jotaro"&&!mt.jotaroUnlocked(qt))': 'if(false)',
+          }
+          for before, after in replacements.items():
+              count = s.count(before)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one occurrence of {before!r}, found {count}")
+              s = s.replace(before, after, 1)
+          p.write_text(s)
+          print("Unlocked Dio and Jotaro selection; other character checks unchanged.")
+          PY
+
       - name: Inspect character selection and unlock code
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
