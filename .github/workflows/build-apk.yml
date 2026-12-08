@@ -8,6 +8,9 @@ on:
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,10 +50,22 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npx cordova build android --debug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: bizarre-chess-debug-apk
           path: ${{ env.PROJECT_DIR }}/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_PATH: ${{ env.PROJECT_DIR }}/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          TAG="v1.2.33-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK_PATH" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Bizarre Chess 1.2.33 (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Automatically built Android debug APK from commit ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA"
